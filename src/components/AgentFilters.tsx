@@ -3,7 +3,8 @@
 import { useMemo, useState } from 'react';
 import Image from 'next/image';
 import { Agent } from '@/lib/types';
-import { Dialog, DialogContent } from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import * as VisuallyHidden from '@radix-ui/react-visually-hidden';
 import { Button } from '@/components/ui/button';
 import { useAppStore } from '@/store/useAppStore';
 
@@ -19,6 +20,7 @@ export default function AgentFilters({ agents, roles }: AgentFiltersProps) {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
 
   const { favorites, toggleFavorite } = useAppStore();
+
 
   const filteredAgents = useMemo(() => {
     return agents.filter((agent) => {
@@ -160,6 +162,11 @@ export default function AgentFilters({ agents, roles }: AgentFiltersProps) {
       {/* Modal */}
       <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
         <DialogContent className=" w-[95vw] max-w-5xl md:max-w-6xl max-h-[90vh] overflow-hidden bg-gray-900 text-white border border-gray-700 p-6">
+          <DialogHeader>
+            <VisuallyHidden.Root>
+              <DialogTitle>{selectedAgent?.displayName}</DialogTitle>
+            </VisuallyHidden.Root>
+          </DialogHeader>
           {selectedAgent && (
             <>
               {/* Scroll area for content (top + abilities) */}

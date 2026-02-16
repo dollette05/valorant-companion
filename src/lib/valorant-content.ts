@@ -31,6 +31,40 @@ export async function getAgents(): Promise<Agent[]> {
   return res.data;
 }
 
+export async function getNewestAgent(): Promise<Agent | null> {
+  const agents = await getAgents();
+
+  if (!agents || agents.length === 0) return null;
+
+  let latestAgent: Agent | null = null;
+  let latestReleaseDate: Date | null = null;
+
+  for (const agent of agents) {
+    // Prioritize releaseDate if it's a valid, non-default date
+    if (agent.releaseDate && agent.releaseDate !== '1970-01-01T00:00:00Z') {
+      const currentAgentReleaseDate = new Date(agent.releaseDate);
+      if (!isNaN(currentAgentReleaseDate.getTime())) { // Check for valid date
+        if (!latestReleaseDate || currentAgentReleaseDate > latestReleaseDate) {
+          latestReleaseDate = currentAgentReleaseDate;
+          latestAgent = agent;
+        }
+      }
+    }
+  }
+
+  if (!latestAgent && agents.length > 0) {
+    console.warn("Could not determine newest agent reliably from releaseDate. Falling back to the agent with the highest UUID.");
+    // Fallback: If releaseDate is unreliable for all, pick the agent with the highest UUID
+    // This is a heuristic, as higher UUIDs often correlate with newer content.
+    return agents.reduce((prev, current) => {
+        if (!prev || !prev.uuid || !current.uuid) return current; // Handle null/undefined UUIDs
+        return prev.uuid > current.uuid ? prev : current;
+    }, null as Agent | null);
+  }
+
+  return latestAgent;
+}
+
 export async function getAgent(uuid: string): Promise<Agent | null> {
   try {
     const res = await fetcher<ApiItemResponse<Agent>>(`${VALORANT_API_BASE}/agents/${uuid}`);
